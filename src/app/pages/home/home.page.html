@@ -47,9 +47,9 @@
         </div>
 
         <div class="mode-copy">
-          <span>Modalita classica</span>
+          <span>Modalità classica</span>
           <h2>Categorie</h2>
-          <p>Scegli argomento e difficolta.</p>
+          <p>Scegli argomento e difficoltà.</p>
         </div>
 
         <ion-icon class="mode-arrow" name="chevron-forward-outline"></ion-icon>
@@ -89,7 +89,7 @@
           </div>
 
           <div class="reward-copy">
-            <strong>Piu TurtleCoins?</strong>
+            <strong>Più TurtleCoins?</strong>
             <p>
               Guarda un video e ottieni 10 TurtleCoins. Video oggi:
               {{ adLimits.getRemaining('coins') }}/{{ adLimits.getDailyLimit('coins') }}.
@@ -119,7 +119,7 @@
           <div class="reward-copy">
             <strong>Vite piene!</strong>
             <p>
-              @if (((lives$ | async) ?? 0) >= maxLives) { Hai gia 5/5 vite. }
+              @if (((lives$ | async) ?? 0) >= maxLives) { Hai già 5/5 vite. }
               @else { Guarda un video e recupera 1 vita. Video oggi:
               {{ adLimits.getRemaining('life') }}/{{ adLimits.getDailyLimit('life') }}. }
             </p>
@@ -141,7 +141,7 @@
       </button>
 
       <div>
-        <span>Modalita classica</span>
+        <span>Modalità classica</span>
         <h2>Categorie</h2>
       </div>
     </div>

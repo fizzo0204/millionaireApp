@@ -53,7 +53,7 @@ Flusso per un AAB di release (a differenza del workflow di sviluppo sotto, qui s
 **Release 1.0.1 (2026-10-18)**: `versionCode 42`, tag git `v1.0.1`. Contiene la fix del reward perso dopo i video rewarded con annunci reali (vedi "Ads e monetizzazione") e il blocco dell'avvio del gioco con l'aggiornamento obbligatorio (vedi "Aggiornamento forzato"). Pubblicata e verificata sui telefoni lo stesso giorno, poi `minVersionCode` portato a 42.
 
 **App pubblica sul Play Store dal 2026-10-15**: release 41 (`1.0.0`, tag git `v1.0.0`), distribuita solo in Italia, implementazione completa al 100% (la prima release di produzione non permette il rilascio graduale; dalle prossime si', ed e' il modo consigliato). Per i prossimi aggiornamenti:
-- `versionCode` sempre maggiore dell'ultimo caricato (un codice gia' usato viene rifiutato): **ultimo usato 43** (`1.0.2`, limiti sui video rewarded, inviata in revisione il 2026-12-07).
+- `versionCode` sempre maggiore dell'ultimo caricato (un codice gia' usato viene rifiutato): **ultimo usato 44** (`1.0.3`, accenti mancanti nei testi, 2026-12-07; la `1.0.2`/43 con i limiti sui video rewarded era stata inviata in revisione lo stesso giorno). Le modifiche in sospeso si tracciano in `modifiche-da-fare.md`.
 - `versionName` incrementato in modo visibile agli utenti: `1.0.1`, `1.0.2`... per fix, `1.1.0` per novita'. Allineare `version` in `package.json`/`package-lock.json`.
 - Firma e AAB come descritto sopra (`./gradlew bundleRelease` + verifica SHA-256 `...F3:74`), poi un tag git `vX.Y.Z` sul commit della release.
 

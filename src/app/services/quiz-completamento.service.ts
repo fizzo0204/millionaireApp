@@ -189,7 +189,7 @@ export class QuizCompletamentoService {
       return `Livello ${nextDisplayLevel} sbloccato`;
     }
 
-    return 'Difficolta completata';
+    return 'Difficoltà completata';
   }
 
   // Verifica se il livello corrente è l'ultimo della difficoltà.

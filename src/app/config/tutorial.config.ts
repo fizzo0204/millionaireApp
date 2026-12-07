@@ -32,7 +32,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
       },
       {
         title: 'Scalata',
-        description: 'Una scalata unica con difficolta crescente.',
+        description: 'Una scalata unica con difficoltà crescente.',
       },
     ],
   },
@@ -59,7 +59,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     id: 'difficulty',
     kind: 'coach',
     eyebrow: 'Seconda lezione',
-    title: 'Le difficolta si aprono con i risultati',
+    title: 'Le difficoltà si aprono con i risultati',
     body: 'Completa Easy per aprire Medium, poi continua verso Hard ed Extreme. La strada cresce con le nuove domande.',
     route: '/difficulty/sport',
     targetId: 'difficulty-grid',
@@ -70,7 +70,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
       },
       {
         title: 'Medium+',
-        description: 'Si sblocca quando completi la difficolta precedente.',
+        description: 'Si sblocca quando completi la difficoltà precedente.',
       },
     ],
   },
