@@ -12,6 +12,7 @@ import { LevelModel } from 'src/app/models/level.model';
 import { DifficultyId } from 'src/app/models/difficulty.model';
 import { NavigationTransitionService } from 'src/app/services/navigation-transition.service';
 import { GameLoaderComponent } from 'src/app/components/game-loader/game-loader.component';
+import { RewardedAdLimitsService } from 'src/app/services/rewarded-ad-limits.service';
 
 @Component({
   selector: 'app-levels',
@@ -28,6 +29,7 @@ export class LevelsPage {
   private questionsService = inject(QuestionsService);
   private livesService = inject(LivesService);
   private ads = inject(AdsService);
+  readonly adLimits = inject(RewardedAdLimitsService);
 
   categoryId = '';
   difficultyId: DifficultyId = 'easy';
@@ -164,7 +166,7 @@ export class LevelsPage {
 
     this.lifeLoading = true;
 
-    const reward = await this.ads.showRewardedAd();
+    const reward = await this.ads.showRewardedAd('life');
 
     if (reward) {
       await this.livesService.addLife(1);

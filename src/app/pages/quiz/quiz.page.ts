@@ -31,6 +31,8 @@ import { NavigationTransitionService } from 'src/app/services/navigation-transit
 import { QuizAiutiTimerService } from 'src/app/services/quiz-aiuti-timer.service';
 import { QuizCompletamentoService } from 'src/app/services/quiz-completamento.service';
 import { QuizVideoRewardService } from 'src/app/services/quiz-video-reward.service';
+import { RewardedAdLimitsService } from 'src/app/services/rewarded-ad-limits.service';
+import { ADS_CONFIG } from 'src/app/config/ads.config';
 import {
   QuizScalataService,
   RisultatoCompletamentoScalata,
@@ -67,11 +69,20 @@ export class QuizPage implements OnInit, OnDestroy {
   private quizScalataService = inject(QuizScalataService);
   private platform = inject(Platform);
   private alertController = inject(AlertController);
+  readonly adLimits = inject(RewardedAdLimitsService);
 
   private appStateListener?: PluginListenerHandle;
   private backButtonSub?: Subscription;
 
   adInProgress = false;
+  /*
+   * Video "continua"/"+5 secondi" gia' usati nel livello corrente (o nella
+   * run di sfida giornaliera). Tetto in ADS_CONFIG.limits.continuePerLevel:
+   * prima si poteva guardare un video ad ogni errore, all'infinito, ed e'
+   * il flusso che ha generato il picco di impressioni del blocco AdMob.
+   * Azzerato solo all'inizio di un nuovo livello/run, non al "riprova".
+   */
+  private continueAdsUsedInLevel = 0;
   private lifeLostForLeaving = false;
   private navigatingAway = false;
   private destroyed = false;
@@ -821,14 +832,26 @@ export class QuizPage implements OnInit, OnDestroy {
     this.nextQuestion();
   }
 
+  // Video "continua"/"+5s" disponibile: limite per livello e limite giornaliero.
+  get canWatchContinueAd(): boolean {
+    return (
+      this.continueAdsUsedInLevel < ADS_CONFIG.limits.continuePerLevel &&
+      this.adLimits.canWatch('continue')
+    );
+  }
+
   async watchAdAndContinue() {
+    if (this.adInProgress || !this.canWatchContinueAd) return;
+
     this.adInProgress = true;
 
     try {
-      const reward = await this.quizVideoRewardService.guardaVideoReward();
+      const reward =
+        await this.quizVideoRewardService.guardaVideoReward('continue');
 
       if (!reward) return;
 
+      this.continueAdsUsedInLevel++;
       this.showWrongModal = false;
 
       if (this.dailyChallengeMode) {
@@ -848,13 +871,17 @@ export class QuizPage implements OnInit, OnDestroy {
   }
 
   async watchAdForMoreTime() {
+    if (this.adInProgress || !this.canWatchContinueAd) return;
+
     this.adInProgress = true;
 
     try {
-      const reward = await this.quizVideoRewardService.guardaVideoReward();
+      const reward =
+        await this.quizVideoRewardService.guardaVideoReward('continue');
 
       if (!reward) return;
 
+      this.continueAdsUsedInLevel++;
       this.showTimeModal = false;
       this.answered = false;
       this.isCorrect = false;
@@ -885,6 +912,8 @@ export class QuizPage implements OnInit, OnDestroy {
   }
 
   async watchAdForCoins() {
+    if (this.adInProgress || !this.adLimits.canWatch('coins')) return;
+
     this.adInProgress = true;
 
     try {
@@ -947,8 +976,9 @@ export class QuizPage implements OnInit, OnDestroy {
     this.navigatingAway = false;
 
     // Il livello successivo è una nuova partita:
-    // gli aiuti devono tornare disponibili.
+    // gli aiuti e il video "continua" devono tornare disponibili.
     this.usedHelps = [];
+    this.continueAdsUsedInLevel = 0;
     this.helpAnimation = null;
 
     // Pulizia preventiva degli effetti prodotti dagli aiuti.
@@ -1180,6 +1210,7 @@ export class QuizPage implements OnInit, OnDestroy {
     this.arcadeTransitionVisible = false;
     this.arcadeTransitionReady = false;
     this.usedHelps = [];
+    this.continueAdsUsedInLevel = 0;
     await this.loadQuestions();
   }
 
@@ -1274,6 +1305,7 @@ export class QuizPage implements OnInit, OnDestroy {
     this.showTimeModal = false;
     this.showExitModal = false;
     this.usedHelps = [];
+    this.continueAdsUsedInLevel = 0;
     this.selectedAnswerIndex = null;
     this.hiddenAnswers = [];
     this.showAudienceHint = false;

@@ -15,6 +15,7 @@ import { AuthPromptService } from 'src/app/services/auth-prompt.service';
 import { TutorialService } from 'src/app/services/tutorial.service';
 import { NavigationTransitionService } from 'src/app/services/navigation-transition.service';
 import { UiService } from 'src/app/services/ui.service';
+import { RewardedAdLimitsService } from 'src/app/services/rewarded-ad-limits.service';
 
 @Component({
   selector: 'app-home',
@@ -64,6 +65,7 @@ export class HomePage implements OnInit, OnDestroy {
     private navigation: NavigationTransitionService,
     private ui: UiService,
     private route: ActivatedRoute,
+    readonly adLimits: RewardedAdLimitsService,
   ) {
     this.coins$ = this.coinsService.coins$;
     this.lives$ = this.livesService.lives$;
@@ -153,7 +155,7 @@ export class HomePage implements OnInit, OnDestroy {
     this.coinsLoading = true;
 
     try {
-      const reward = await this.ads.showRewardedAd();
+      const reward = await this.ads.showRewardedAd('coins');
 
       if (reward) {
         await this.coinsService.addCoins(10);
@@ -176,7 +178,7 @@ export class HomePage implements OnInit, OnDestroy {
     this.lifeLoading = true;
 
     try {
-      const reward = await this.ads.showRewardedAd();
+      const reward = await this.ads.showRewardedAd('life');
 
       if (reward) {
         await this.livesService.addLife(1);

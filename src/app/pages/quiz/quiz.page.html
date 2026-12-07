@@ -288,6 +288,7 @@
         Scalata interrotta! } @else { Risposta errata! }
       </h2>
 
+      @if (canWatchContinueAd) {
       <p>
         @if (dailyChallengeMode) { Nella sfida giornaliera basta un errore per
         ricominciare da capo. Guarda un video per salvare la run e riprovare
@@ -296,9 +297,19 @@
         continuare, oppure perdi una vita e riparti da questo livello quando
         vuoi. } @else { Riprova o continua usando una vita }
       </p>
+      } @else {
+      <p>
+        @if (dailyChallengeMode) { Nella sfida giornaliera basta un errore per
+        ricominciare da capo. Hai già usato il video disponibile per questa
+        run. } @else if (arcadeMode) { Hai perso la domanda del livello
+        {{ displayLevelNumber }}. Hai già usato il video disponibile: perdi una
+        vita e riparti da questo livello quando vuoi. } @else { Hai già usato il
+        video disponibile per questo livello: continua usando una vita. }
+      </p>
+      }
 
       <div class="wrong-actions">
-        @if (dailyChallengeMode) {
+        @if (dailyChallengeMode) { @if (canWatchContinueAd) {
         <button
           class="ad-btn"
           type="button"
@@ -308,6 +319,7 @@
           @if (!adInProgress) { Guarda video e riprova } @else { Caricamento
           video... }
         </button>
+        }
 
         <button
           class="life-btn"
@@ -326,7 +338,7 @@
         >
           Torna agli eventi
         </button>
-        } @else if (arcadeMode) {
+        } @else if (arcadeMode) { @if (canWatchContinueAd) {
         <button
           class="ad-btn"
           type="button"
@@ -336,6 +348,7 @@
           @if (!adInProgress) { ▶ Guarda video e cambia domanda } @else {
           Caricamento video... }
         </button>
+        }
 
         <button
           class="life-btn"
@@ -345,7 +358,7 @@
         >
           Perdi una vita e torna alla scalata
         </button>
-        } @else {
+        } @else { @if (canWatchContinueAd) {
         <button
           class="ad-btn"
           type="button"
@@ -355,6 +368,7 @@
           @if (!adInProgress) { ▶ Guarda pubblicità e continua } @else {
           Caricamento video... }
         </button>
+        }
 
         <button
           class="life-btn"
@@ -379,7 +393,14 @@
 
       <h2>Tempo scaduto!</h2>
 
-      @if (dailyChallengeMode) {
+      @if (!canWatchContinueAd) {
+      <p>
+        @if (dailyChallengeMode) { Il tempo è finito: nella sfida giornaliera
+        conta come errore e la run riparte da capo. Hai già usato il video
+        disponibile per questa run. } @else { Il tempo è finito e hai già usato
+        il video disponibile per questo livello: continua usando una vita. }
+      </p>
+      } @else if (dailyChallengeMode) {
       <p>
         Il tempo è finito: nella sfida giornaliera conta come errore e la run
         riparte da capo. Puoi guardare un video per ottenere
@@ -400,7 +421,7 @@
       }
 
       <div class="wrong-actions">
-        @if (dailyChallengeMode) {
+        @if (dailyChallengeMode) { @if (canWatchContinueAd) {
         <button
           class="ad-btn"
           type="button"
@@ -410,6 +431,7 @@
           @if (!adInProgress) { Guarda video e ottieni +5s } @else {
           Caricamento video... }
         </button>
+        }
 
         <button
           class="life-btn"
@@ -428,7 +450,7 @@
         >
           Torna agli eventi
         </button>
-        } @else if (arcadeMode) {
+        } @else if (arcadeMode) { @if (canWatchContinueAd) {
         <button
           class="ad-btn"
           type="button"
@@ -438,6 +460,7 @@
           @if (!adInProgress) { ▶ Guarda video e ottieni +5s } @else {
           Caricamento video... }
         </button>
+        }
 
         <button
           class="life-btn"
@@ -447,7 +470,7 @@
         >
           Perdi una vita e torna alla scalata
         </button>
-        } @else {
+        } @else { @if (canWatchContinueAd) {
         <button
           class="ad-btn"
           type="button"
@@ -457,6 +480,7 @@
           @if (!adInProgress) { ▶ Guarda pubblicità e ottieni +5s } @else {
           Caricamento video... }
         </button>
+        }
 
         <button
           class="life-btn"
@@ -520,23 +544,31 @@
       <h2>TurtleCoins insufficienti</h2>
 
       <p>
-        Questo aiuto costa {{ neededCoins }} TurtleCoins. Guarda una pubblicità
-        per guadagnare 10 TurtleCoins.
+        @if (adLimits.canWatch('coins')) { Questo aiuto costa
+        {{ neededCoins }} TurtleCoins. Guarda una pubblicità per guadagnare 10
+        TurtleCoins. } @else { Questo aiuto costa {{ neededCoins }}
+        TurtleCoins. Hai usato tutti i video monete di oggi: torna domani. }
       </p>
 
       <button
         class="ad-btn coins-ad-btn"
         type="button"
         (click)="watchAdForCoins()"
-        [disabled]="adInProgress"
+        [disabled]="adInProgress || !adLimits.canWatch('coins')"
       >
         <span class="ad-btn-icon">▶</span>
         <span class="ad-btn-copy">
-          @if (!adInProgress) {
-          <strong>Guarda video</strong>
-          <small>Ottieni 10 TurtleCoins</small>
-          } @else {
+          @if (adInProgress) {
           <strong>Caricamento video...</strong>
+          } @else if (!adLimits.canWatch('coins')) {
+          <strong>Video finiti per oggi</strong>
+          } @else {
+          <strong>Guarda video</strong>
+          <small>
+            Ottieni 10 TurtleCoins ·
+            {{ adLimits.getRemaining('coins') }}/{{ adLimits.getDailyLimit('coins') }}
+            oggi
+          </small>
           }
         </span>
       </button>

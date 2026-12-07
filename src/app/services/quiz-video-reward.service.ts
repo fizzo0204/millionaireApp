@@ -4,6 +4,7 @@ import { CoinsService } from 'src/app/services/coins.service';
 import { DailyEventsService } from 'src/app/services/daily-events.service';
 import { UserStatsService } from 'src/app/services/user-stats.service';
 import { DifficultyId } from 'src/app/models/difficulty.model';
+import { RewardedAdKind } from 'src/app/services/rewarded-ad-limits.service';
 
 @Injectable({
   providedIn: 'root',
@@ -15,13 +16,14 @@ export class QuizVideoRewardService {
   private userStatsService = inject(UserStatsService);
 
   // Mostra un video rewarded e restituisce true solo se il reward è stato concesso.
-  async guardaVideoReward(): Promise<boolean> {
-    return await this.ads.showRewardedAd();
+  // tipo serve ai limiti giornalieri (vedi RewardedAdLimitsService).
+  async guardaVideoReward(tipo: RewardedAdKind = 'bonus'): Promise<boolean> {
+    return await this.ads.showRewardedAd(tipo);
   }
 
   // Mostra un video e aggiunge TurtleCoins all'utente.
   async guardaVideoPerMonete(monete: number): Promise<boolean> {
-    const reward = await this.guardaVideoReward();
+    const reward = await this.guardaVideoReward('coins');
 
     if (reward) {
       await this.coinsService.addCoins(monete);

@@ -208,18 +208,24 @@
 
           <div class="shop-text">
             <h3>+10 TurtleCoins</h3>
-            <p>Guarda un video e ricevi subito 10 TurtleCoins.</p>
+            <p>
+              Guarda un video e ricevi subito 10 TurtleCoins.
+              <br />
+              <strong>{{ adLimits.getRemaining('coins') }}/{{ adLimits.getDailyLimit('coins') }}</strong>
+              video disponibili oggi.
+            </p>
           </div>
 
           <ion-button
             expand="block"
             class="shop-button"
             (click)="watchCoinsAd()"
-            [disabled]="coinsLoading || lifeLoading || !!chestLoading"
+            [disabled]="coinsLoading || lifeLoading || !!chestLoading || !adLimits.canWatch('coins')"
           >
-            @if (!coinsLoading) { 🎁 Guarda video } @else {
+            @if (coinsLoading) {
             <ion-spinner name="dots"></ion-spinner>
-            }
+            } @else if (!adLimits.canWatch('coins')) { Torna domani } @else { 🎁
+            Guarda video }
           </ion-button>
         </div>
 
@@ -238,6 +244,9 @@
               Guarda un video e recupera una vita.
               <br />
               <strong>{{ lives }}/{{ maxLives }}</strong> vite disponibili.
+              <br />
+              <strong>{{ adLimits.getRemaining('life') }}/{{ adLimits.getDailyLimit('life') }}</strong>
+              video disponibili oggi.
             </p>
           </div>
 
@@ -245,11 +254,12 @@
             expand="block"
             class="shop-button"
             (click)="watchLifeAd()"
-            [disabled]="lifeLoading || coinsLoading || lives >= maxLives || !!chestLoading"
+            [disabled]="lifeLoading || coinsLoading || lives >= maxLives || !!chestLoading || !adLimits.canWatch('life')"
           >
-            @if (!lifeLoading) { 🎁 Guarda video } @else {
+            @if (lifeLoading) {
             <ion-spinner name="dots"></ion-spinner>
-            }
+            } @else if (!adLimits.canWatch('life')) { Torna domani } @else { 🎁
+            Guarda video }
           </ion-button>
         </div>
         }

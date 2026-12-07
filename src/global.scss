@@ -814,3 +814,16 @@ ion-modal.anon-modal::part(content) {
     transform: translateY(0);
   }
 }
+
+/*
+ * Avviso "limite video raggiunto" (AdsService.showLimitReachedToast): sopra
+ * le modali custom (level-up a 100000, modali quiz a 99999), che altrimenti
+ * lo coprivano. !important perche' Ionic imposta lo z-index inline.
+ */
+ion-toast.ad-limit-toast {
+  z-index: 100001 !important;
+  --background: #002b4f;
+  --color: #fff;
+  --border-radius: 14px;
+  --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}

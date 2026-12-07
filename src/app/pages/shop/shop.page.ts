@@ -18,6 +18,7 @@ import {
   ShopService,
   TipoForziere,
 } from 'src/app/services/shop.service';
+import { RewardedAdLimitsService } from 'src/app/services/rewarded-ad-limits.service';
 
 @Component({
   selector: 'app-shop',
@@ -68,6 +69,7 @@ export class ShopPage implements OnInit, OnDestroy {
     private shopService: ShopService,
     private purchasesService: PurchasesService,
     private alertController: AlertController,
+    readonly adLimits: RewardedAdLimitsService,
   ) {
     this.coins$ = this.coinsService.coins$;
     this.lives$ = this.livesService.lives$;
@@ -335,7 +337,7 @@ export class ShopPage implements OnInit, OnDestroy {
     this.coinsLoading = true;
 
     try {
-      const reward = await this.ads.showRewardedAd();
+      const reward = await this.ads.showRewardedAd('coins');
 
       if (reward) {
         await this.coinsService.addCoins(10);
@@ -366,7 +368,7 @@ export class ShopPage implements OnInit, OnDestroy {
     this.lifeLoading = true;
 
     try {
-      const reward = await this.ads.showRewardedAd();
+      const reward = await this.ads.showRewardedAd('life');
 
       if (reward) {
         await this.livesService.addLife(1);

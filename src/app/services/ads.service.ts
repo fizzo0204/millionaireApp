@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { ToastController } from '@ionic/angular/standalone';
 import {
   AdMob,
   AdmobConsentStatus,
@@ -16,11 +17,34 @@ import { AudioService } from './audio';
 import { ADS_CONFIG } from '../config/ads.config';
 import { PluginListenerHandle } from '@capacitor/core';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { environment } from 'src/environments/environment';
+import {
+  RewardedAdKind,
+  RewardedAdLimitsService,
+} from './rewarded-ad-limits.service';
+
+// Esito del singolo rewarded: shown = impressione avvenuta (conta per i limiti).
+interface RewardedAdOutcome {
+  rewarded: boolean;
+  shown: boolean;
+}
+
+// Build di sviluppo: unita' di test Google, mai impressioni reali (vedi ADS_CONFIG.testAdIds).
+const BANNER_AD_ID = environment.production
+  ? ADS_CONFIG.banner.adId
+  : ADS_CONFIG.testAdIds.banner;
+
+const REWARDED_AD_ID = environment.production
+  ? ADS_CONFIG.rewarded.adId
+  : ADS_CONFIG.testAdIds.rewarded;
 
 @Injectable({
   providedIn: 'root',
 })
 export class AdsService {
+  private adLimits = inject(RewardedAdLimitsService);
+  private toastCtrl = inject(ToastController);
+
   private rewardedAdCompletedSubject = new Subject<void>();
   private privacyOptionsRequiredSubject = new BehaviorSubject<boolean>(false);
   private bannerVisible = false;
@@ -153,7 +177,7 @@ export class AdsService {
     if (!this.bannerWanted || operationId !== this.bannerOperationId) return;
 
     const options: BannerAdOptions = {
-      adId: ADS_CONFIG.banner.adId,
+      adId: BANNER_AD_ID,
       // ADAPTIVE_BANNER e a larghezza piena: il formato fisso BANNER (320dp) veniva
       // posizionato vicino al bordo sinistro invece che centrato, per un bug nel
       // calcolo dei margini di @capacitor-community/admob quando il contenitore
@@ -224,9 +248,21 @@ export class AdsService {
    *    video prima della fine, o l'annuncio falliva a mostrarsi, quell'await
    *    restava pending per sempre e con lui rewardedAdInProgress (ogni video
    *    successivo diventava un no-op fino al riavvio dell'app).
+   *
+   * kind indica il tipo di video per i limiti giornalieri (vedi
+   * RewardedAdLimitsService): a limite raggiunto il video non parte, l'utente
+   * vede un avviso e la chiamata risolve false come un video non completato.
    */
-  async showRewardedAd(countForDailyMission = true): Promise<boolean> {
+  async showRewardedAd(
+    kind: RewardedAdKind = 'bonus',
+    countForDailyMission = true,
+  ): Promise<boolean> {
     if (this.rewardedAdInProgress) return false;
+
+    if (!this.adLimits.canWatch(kind)) {
+      void this.showLimitReachedToast();
+      return false;
+    }
 
     this.rewardedAdInProgress = true;
 
@@ -240,7 +276,13 @@ export class AdsService {
       await this.audioService.pauseMusic();
       musicPaused = true;
 
-      const result = await this.runRewardedAd();
+      const { rewarded: result, shown } = await this.runRewardedAd();
+
+      if (shown) {
+        this.adLimits.recordAdShown(kind).catch((error) => {
+          console.warn('Errore registrazione limite rewarded:', error);
+        });
+      }
 
       /*
        * Fix rewarded video: su alcuni device l'evento della reward arriva
@@ -281,12 +323,13 @@ export class AdsService {
    * dipende dalla configurazione dell'unita' in console AdMob, mentre un
    * Rewarded significa comunque che l'utente ha visto l'annuncio per intero.
    */
-  private runRewardedAd(): Promise<boolean> {
+  private runRewardedAd(): Promise<RewardedAdOutcome> {
     const config = ADS_CONFIG.rewarded;
 
-    return new Promise<boolean>((resolve) => {
+    return new Promise<RewardedAdOutcome>((resolve) => {
       let phase: 'loading' | 'requested' | 'showing' | 'done' = 'loading';
       let hasReward = false;
+      let shown = false;
       let dismissed = false;
       let appSeenInactive = false;
       let consecutiveActiveChecks = 0;
@@ -326,7 +369,7 @@ export class AdsService {
           void handle.remove().catch(() => undefined);
         });
 
-        resolve(result);
+        resolve({ rewarded: result, shown: shown || result });
       };
 
       // Un listener registrato dopo finish() viene rimosso subito, non resta appeso.
@@ -386,6 +429,7 @@ export class AdsService {
         if (phase !== 'loading' && phase !== 'requested') return;
 
         phase = 'showing';
+        shown = true;
         startWatchdog();
       };
 
@@ -443,7 +487,7 @@ export class AdsService {
           finish(false);
         }, config.loadTimeoutMs);
 
-        const options: RewardAdOptions = { adId: config.adId };
+        const options: RewardAdOptions = { adId: REWARDED_AD_ID };
 
         await AdMob.prepareRewardVideoAd(options);
 
@@ -544,6 +588,23 @@ export class AdsService {
         })
         .catch(() => finishWait());
     });
+  }
+
+  /*
+   * Al centro e con la classe ad-limit-toast (z-index in global.scss): in
+   * basso il banner AdMob nativo, disegnato sopra la WebView, lo copriva del
+   * tutto, e le modali custom (level-up, premio quiz) hanno uno z-index piu'
+   * alto di quello che Ionic assegna ai toast.
+   */
+  private async showLimitReachedToast(): Promise<void> {
+    const toast = await this.toastCtrl.create({
+      message: 'Hai raggiunto il limite di video per oggi. Torna domani!',
+      duration: 2600,
+      position: 'middle',
+      cssClass: 'ad-limit-toast',
+    });
+
+    await toast.present();
   }
 
   // Utility interna per piccoli ritardi controllati dopo la chiusura dell'ad.

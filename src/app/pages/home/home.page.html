@@ -80,7 +80,7 @@
         class="reward-card coins-reward"
         type="button"
         [class.coin-pulse]="coinRewardPulse"
-        [disabled]="coinsLoading || lifeLoading"
+        [disabled]="coinsLoading || lifeLoading || !adLimits.canWatch('coins')"
         (click)="watchCoinsAd()"
       >
         <div class="reward-card-top">
@@ -90,14 +90,18 @@
 
           <div class="reward-copy">
             <strong>Piu TurtleCoins?</strong>
-            <p>Guarda un video e ottieni 10 TurtleCoins.</p>
+            <p>
+              Guarda un video e ottieni 10 TurtleCoins. Video oggi:
+              {{ adLimits.getRemaining('coins') }}/{{ adLimits.getDailyLimit('coins') }}.
+            </p>
           </div>
         </div>
 
         <div class="reward-mini-btn">
-          @if (!coinsLoading) { ▶ Ottieni } @else {
+          @if (coinsLoading) {
           <ion-spinner name="dots"></ion-spinner>
-          }
+          } @else if (!adLimits.canWatch('coins')) { Torna domani } @else { ▶
+          Ottieni }
         </div>
       </button>
 
@@ -106,7 +110,7 @@
         type="button"
         [class.full]="((lives$ | async) ?? 0) >= maxLives"
         [class.life-pulse]="lifeRecoveredPulse"
-        [disabled]="lifeLoading || coinsLoading || ((lives$ | async) ?? 0) >= maxLives"
+        [disabled]="lifeLoading || coinsLoading || ((lives$ | async) ?? 0) >= maxLives || !adLimits.canWatch('life')"
         (click)="watchLifeAd()"
       >
         <div class="reward-card-top">
@@ -116,7 +120,8 @@
             <strong>Vite piene!</strong>
             <p>
               @if (((lives$ | async) ?? 0) >= maxLives) { Hai gia 5/5 vite. }
-              @else { Guarda un video e recupera 1 vita. }
+              @else { Guarda un video e recupera 1 vita. Video oggi:
+              {{ adLimits.getRemaining('life') }}/{{ adLimits.getDailyLimit('life') }}. }
             </p>
           </div>
         </div>
@@ -124,8 +129,8 @@
         <div class="reward-mini-btn">
           @if (lifeLoading) {
           <ion-spinner name="dots"></ion-spinner>
-          } @else if (((lives$ | async) ?? 0) >= maxLives) { +1 vita } @else { ▶
-          Ottieni }
+          } @else if (((lives$ | async) ?? 0) >= maxLives) { +1 vita } @else if
+          (!adLimits.canWatch('life')) { Torna domani } @else { ▶ Ottieni }
         </div>
       </button>
     </div>
