@@ -8,7 +8,7 @@ TurtleMind è un'app mobile di quiz a risposta multipla in italiano, in stile "g
 
 - **Piattaforma target**: Android (Google Play Store). Il progetto è un'app web Ionic/Angular impacchettata con Capacitor; non è (ancora) pubblicato su iOS.
 - **Package name**: `com.turtlemind.app`.
-- **Stato**: **pubblicata su Google Play dal 2026-10-15** — prima release 41 (`versionName 1.0.0`, tag git `v1.0.0`), poi 42 (`1.0.1`, 2026-10-18) e 43 (`1.0.2`, inviata in revisione il 2026-12-07), distribuita solo in Italia. Accesso alla produzione approvato da Google il 2026-10-09, dopo il test chiuso con 12 tester per 14 giorni consecutivi (requisito per i nuovi account sviluppatore personali, iniziato intorno al 2026-09-24). Fino al test chiuso il `versionName` era sempre `0.0.1`; il `versionCode` in `android/app/build.gradle` va incrementato ad ogni release (controllare il file per il valore corrente). Cronologia del lancio e prossimi passi nella sezione "Pubblicazione su Google Play" sotto; flusso di build in "Release in produzione" in `CLAUDE.md`.
+- **Stato**: **pubblicata su Google Play dal 2026-10-15** — prima release 41 (`versionName 1.0.0`, tag git `v1.0.0`), poi 42 (`1.0.1`, 2026-10-18) 43 (`1.0.2`, limiti sui video) e 44 (`1.0.3`, accenti nei testi, pubblicata il 2026-12-07 con `minVersionCode` portato a 44), distribuita solo in Italia. Accesso alla produzione approvato da Google il 2026-10-09, dopo il test chiuso con 12 tester per 14 giorni consecutivi (requisito per i nuovi account sviluppatore personali, iniziato intorno al 2026-09-24). Fino al test chiuso il `versionName` era sempre `0.0.1`; il `versionCode` in `android/app/build.gradle` va incrementato ad ogni release (controllare il file per il valore corrente). Cronologia del lancio e prossimi passi nella sezione "Pubblicazione su Google Play" sotto; flusso di build in "Release in produzione" in `CLAUDE.md`.
 
 ## Meccaniche di gioco
 
@@ -47,11 +47,11 @@ Cronologia del lancio:
 - **2026-10-17**: AdMob collegato alla scheda Google Play, `app-ads.txt` verificato; revisione di idoneita' AdMob in corso.
 - **2026-10-18**: release 42 (`1.0.1`), fix del premio perso dopo i video con annunci reali; `minVersionCode` portato a 42.
 - **Inizio novembre 2026**: AdMob limita la pubblicazione annunci per traffico non valido (vedi "Monetizzazione"); annunci di nuovo attivi dopo ~29 giorni.
-- **2026-12-07**: release 43 (`1.0.2`) con i limiti sui video a premio, inviata in revisione su Play Console.
+- **2026-12-07**: release 43 (`1.0.2`) con i limiti sui video a premio, inviata in revisione su Play Console; lo stesso giorno release 44 (`1.0.3`, include la 1.0.2 piu' la correzione degli accenti nei testi), revisione superata e `minVersionCode` portato a 44: tutti gli utenti hanno ora i limiti sui video.
 - **Tester del test chiuso rimossi** sia dal canale "Test chiusi - Alpha" sia dal canale "Test interni" (la lista "Tester interni" era collegata a entrambi). **License tester ridotti alla sola lista "Sviluppatore"** (solo l'account dello sviluppatore): gli ex tester ora pagano gli acquisti come utenti normali. Lo stato "beta" che i tester vedono nel Play Store si aggiorna da solo (oppure svuotando la cache del Play Store).
 
 Prossimi passi:
-1. Quando la 1.0.2 e' pubblicata e disponibile sul Play Store (verificato da un telefono), valutare di alzare `minVersionCode` a 43: i limiti sui video valgono solo per chi ha aggiornato.
+1. Modifiche in sospeso tracciate in `modifiche-da-fare.md`.
 2. Compilare in AdMob → Pagamenti i dati fiscali e l'IBAN.
 3. Monitorare Android vitals (crash/ANR) su Play Console, le prime transazioni reali in RevenueCat e, nei report AdMob, che non ricompaiano giorni con picchi di video o clic.
 4. Promozione su Instagram (in corso dal 2026-12-07, con Claude app e il brief in `marketing/brief-claude-app.md`). Con piu' utenti si potranno alzare i limiti sui video in `ADS_CONFIG.limits`.
