@@ -1,6 +1,6 @@
 # Panoramica di TurtleMind
 
-Questo documento serve a dare rapidamente contesto su cos'è TurtleMind a chi (persona o assistente) non ha familiarità con il progetto.
+Questo documento serve a dare rapidamente contesto su cos'è TurtleMind a chi (persona o assistente) non ha familiarità con il progetto. Per la promozione (Instagram, social) c'e' un brief separato, senza dettagli tecnici, pensato da passare a un assistente di marketing: `marketing/brief-claude-app.md`.
 
 ## Cos'è
 
@@ -8,7 +8,7 @@ TurtleMind è un'app mobile di quiz a risposta multipla in italiano, in stile "g
 
 - **Piattaforma target**: Android (Google Play Store). Il progetto è un'app web Ionic/Angular impacchettata con Capacitor; non è (ancora) pubblicato su iOS.
 - **Package name**: `com.turtlemind.app`.
-- **Stato**: **pubblicata su Google Play dal 2026-10-15** — release 41 (`versionName 1.0.0`, tag git `v1.0.0`), distribuita solo in Italia. Accesso alla produzione approvato da Google il 2026-10-09, dopo il test chiuso con 12 tester per 14 giorni consecutivi (requisito per i nuovi account sviluppatore personali, iniziato intorno al 2026-09-24). Fino al test chiuso il `versionName` era sempre `0.0.1`; il `versionCode` in `android/app/build.gradle` va incrementato ad ogni release (controllare il file per il valore corrente). Cronologia del lancio e prossimi passi nella sezione "Pubblicazione su Google Play" sotto; flusso di build in "Release in produzione" in `CLAUDE.md`.
+- **Stato**: **pubblicata su Google Play dal 2026-10-15** — prima release 41 (`versionName 1.0.0`, tag git `v1.0.0`), poi 42 (`1.0.1`, 2026-10-18) e 43 (`1.0.2`, inviata in revisione il 2026-12-07), distribuita solo in Italia. Accesso alla produzione approvato da Google il 2026-10-09, dopo il test chiuso con 12 tester per 14 giorni consecutivi (requisito per i nuovi account sviluppatore personali, iniziato intorno al 2026-09-24). Fino al test chiuso il `versionName` era sempre `0.0.1`; il `versionCode` in `android/app/build.gradle` va incrementato ad ogni release (controllare il file per il valore corrente). Cronologia del lancio e prossimi passi nella sezione "Pubblicazione su Google Play" sotto; flusso di build in "Release in produzione" in `CLAUDE.md`.
 
 ## Meccaniche di gioco
 
@@ -29,7 +29,8 @@ TurtleMind è un'app mobile di quiz a risposta multipla in italiano, in stile "g
 
 ## Monetizzazione
 
-- **Pubblicità**: banner e video a premio (rewarded ads) tramite Google AdMob (`@capacitor-community/admob`). I video a premio danno TurtleCoins e contano per le missioni giornaliere.
+- **Pubblicità**: banner e video a premio (rewarded ads) tramite Google AdMob (`@capacitor-community/admob`). I video a premio danno TurtleCoins e contano per le missioni giornaliere. Volumi ancora minimi (circa €0,22 di guadagno AdMob tra il 15/10 e il 07/12/2026, eCPM rewarded ~€3, banner ~€0,20): quasi tutto il ricavo viene dai video a premio.
+- **Blocco AdMob per traffico non valido (inizio novembre 2026, ~30 giorni, poi tornato da solo)**: con pochissimi utenti, un solo giocatore molto attivo (16 video in un giorno contro i 1-4 abituali) piu' 2 clic sui video sono bastati. Contromisure nella release 1.0.2: limiti giornalieri sui video a premio (10 totali, 5 "continua", 3 monete, 3 vite), un solo video "continua" per livello, annunci di test nelle build di sviluppo. Dettagli in `CLAUDE.md`. Regola pratica: nessuno (sviluppatore, tester, amici) deve mai cliccare gli annunci.
 - **Acquisti in-app**: implementati tramite RevenueCat (`@revenuecat/purchases-capacitor`), che fa da intermediario a Google Play Billing. Lo shop vende 3 forzieri a prezzo fisso (da €1,99 a €4,99) che danno TurtleCoins, XP ed eventualmente un avatar esclusivo. Aggiunto un meccanismo di recupero (2026-08-18) per il caso in cui il pagamento vada a buon fine ma l'accredito su Firestore fallisca subito dopo: prima non c'era alcun modo per l'utente di recuperare un acquisto pagato e non ricevuto. Dettagli tecnici in `CLAUDE.md`.
 
 ## Stack tecnico (in breve)
@@ -44,13 +45,17 @@ Cronologia del lancio:
 - **2026-10-15**: app online sul Play Store (solo Italia, implementazione completa: la prima release di produzione non consente il rilascio graduale). `minVersionCode` su Firestore impostato a 41.
 - Sito web aggiunto alla scheda Store: `https://millionaire-app-69005.web.app` (deve restare questo dominio per la verifica di `app-ads.txt`).
 - **2026-10-17**: AdMob collegato alla scheda Google Play, `app-ads.txt` verificato; revisione di idoneita' AdMob in corso.
+- **2026-10-18**: release 42 (`1.0.1`), fix del premio perso dopo i video con annunci reali; `minVersionCode` portato a 42.
+- **Inizio novembre 2026**: AdMob limita la pubblicazione annunci per traffico non valido (vedi "Monetizzazione"); annunci di nuovo attivi dopo ~29 giorni.
+- **2026-12-07**: release 43 (`1.0.2`) con i limiti sui video a premio, inviata in revisione su Play Console.
 - **Tester del test chiuso rimossi** sia dal canale "Test chiusi - Alpha" sia dal canale "Test interni" (la lista "Tester interni" era collegata a entrambi). **License tester ridotti alla sola lista "Sviluppatore"** (solo l'account dello sviluppatore): gli ex tester ora pagano gli acquisti come utenti normali. Lo stato "beta" che i tester vedono nel Play Store si aggiorna da solo (oppure svuotando la cache del Play Store).
 
 Prossimi passi:
-1. Attendere l'esito della revisione AdMob, che rimuove "Pubblicazione annunci limitata".
+1. Quando la 1.0.2 e' pubblicata e disponibile sul Play Store (verificato da un telefono), valutare di alzare `minVersionCode` a 43: i limiti sui video valgono solo per chi ha aggiornato.
 2. Compilare in AdMob → Pagamenti i dati fiscali e l'IBAN.
-3. Monitorare Android vitals (crash/ANR) su Play Console e le prime transazioni reali in RevenueCat.
-4. Per i prossimi aggiornamenti usare il rilascio graduale, e alzare `minVersionCode` solo a rilascio completato (regola in `CLAUDE.md`, "Aggiornamento forzato").
+3. Monitorare Android vitals (crash/ANR) su Play Console, le prime transazioni reali in RevenueCat e, nei report AdMob, che non ricompaiano giorni con picchi di video o clic.
+4. Promozione su Instagram (in corso dal 2026-12-07, con Claude app e il brief in `marketing/brief-claude-app.md`). Con piu' utenti si potranno alzare i limiti sui video in `ADS_CONFIG.limits`.
+5. Alzare `minVersionCode` solo a rilascio completato (regola in `CLAUDE.md`, "Aggiornamento forzato"). Con pochi utenti il rilascio al 100% e' piu' pratico di quello graduale.
 
 ## Stato di avanzamento e cose aperte prima della pubblicazione
 
